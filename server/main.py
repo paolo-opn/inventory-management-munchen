@@ -89,6 +89,8 @@ class DemandForecast(BaseModel):
     forecasted_demand: int
     trend: str
     period: str
+    unit_cost: float
+    lead_time_days: int
 
 class BacklogItem(BaseModel):
     id: str
@@ -119,6 +121,16 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+class RestockOrderItem(BaseModel):
+    item_sku: str
+    item_name: str
+    quantity: int
+    unit_cost: float
+    lead_time_days: int
+
+class CreateRestockOrderRequest(BaseModel):
+    items: List[RestockOrderItem]
 
 # API endpoints
 @app.get("/")
@@ -303,6 +315,43 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+@app.post("/api/restock-orders")
+def create_restock_order(request: CreateRestockOrderRequest):
+    """Create restock orders from recommendations. One order per item, status Processing."""
+    from datetime import datetime, timedelta
+
+    created_orders = []
+    next_id = len(orders) + 1
+
+    for item in request.items:
+        now = datetime.now()
+        expected = now + timedelta(days=item.lead_time_days)
+
+        order = {
+            "id": str(next_id),
+            "order_number": f"RST-{now.strftime('%Y')}-{next_id:04d}",
+            "customer": "Restock Order",
+            "items": [{
+                "sku": item.item_sku,
+                "name": item.item_name,
+                "quantity": item.quantity,
+                "unit_price": item.unit_cost
+            }],
+            "status": "Processing",
+            "warehouse": "San Francisco",
+            "category": "Restock",
+            "order_date": now.strftime("%Y-%m-%dT%H:%M:%S"),
+            "expected_delivery": expected.strftime("%Y-%m-%dT%H:%M:%S"),
+            "total_value": round(item.quantity * item.unit_cost, 2),
+            "actual_delivery": None
+        }
+
+        orders.append(order)
+        created_orders.append(order)
+        next_id += 1
+
+    return {"created_orders": created_orders, "count": len(created_orders)}
 
 if __name__ == "__main__":
     import uvicorn

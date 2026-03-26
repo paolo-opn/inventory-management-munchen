@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '再入荷',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -106,6 +107,8 @@ export default {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submittedRestockOrders: '送信済み再入荷注文',
+    leadTime: 'リードタイム',
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
@@ -185,6 +188,43 @@ export default {
       change: '変化',
       trend: 'トレンド',
       period: '期間'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: '再入荷',
+    description: '不足と需要予測に基づく予算制約付き再入荷推奨',
+    budget: '利用可能予算',
+    totalItems: '再入荷品目数',
+    backlogShortages: 'バックログ不足',
+    increasingDemand: '需要増加',
+    estimatedCost: '推定総費用',
+    recommendations: '再入荷推奨',
+    placeOrder: '注文を発注',
+    submitting: '送信中...',
+    orderSuccess: '再入荷注文が正常に送信されました！',
+    viewOrders: '注文タブで確認',
+    noRecommendations: '現時点で再入荷の推奨はありません。',
+    selectedTotal: '選択合計',
+    remainingBudget: '残余予算',
+    exceedsBudget: '予算超過',
+    days: '日',
+    table: {
+      select: '選択',
+      priority: '優先度',
+      sku: 'SKU',
+      itemName: '品目名',
+      reason: '理由',
+      quantity: '推奨数量',
+      unitCost: '単価',
+      lineTotal: '行合計',
+      leadTime: 'リードタイム'
+    },
+    priorities: {
+      backlogShortage: 'バックログ不足',
+      increasingDemand: '需要増加',
+      stableDemand: '安定需要'
     }
   },
 

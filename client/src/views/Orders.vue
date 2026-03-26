@@ -29,7 +29,7 @@
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">{{ t('orders.allOrders') }} ({{ orders.length }})</h3>
+          <h3 class="card-title">{{ t('orders.allOrders') }} ({{ customerOrders.length }})</h3>
         </div>
         <div class="table-container">
           <table class="orders-table">
@@ -45,7 +45,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="order in orders" :key="order.id">
+              <tr v-for="order in customerOrders" :key="order.id">
                 <td class="col-order-number"><strong>{{ order.order_number }}</strong></td>
                 <td class="col-customer">{{ translateCustomerName(order.customer) }}</td>
                 <td class="col-items">
@@ -69,6 +69,43 @@
                 <td class="col-date">{{ formatDate(order.order_date) }}</td>
                 <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
                 <td class="col-value"><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" v-if="restockOrders.length > 0" style="margin-top: 1.25rem">
+        <div class="card-header">
+          <h3 class="card-title">{{ t('orders.submittedRestockOrders') }} ({{ restockOrders.length }})</h3>
+        </div>
+        <div class="table-container">
+          <table class="restock-table">
+            <thead>
+              <tr>
+                <th>{{ t('orders.table.orderNumber') }}</th>
+                <th>{{ t('orders.table.items') }}</th>
+                <th>{{ t('orders.table.status') }}</th>
+                <th>{{ t('orders.table.orderDate') }}</th>
+                <th>{{ t('orders.table.expectedDelivery') }}</th>
+                <th>{{ t('restocking.table.leadTime') }}</th>
+                <th>{{ t('orders.table.totalValue') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="order in restockOrders" :key="order.id">
+                <td><strong>{{ order.order_number }}</strong></td>
+                <td>
+                  {{ order.items.length > 0 ? translateProductName(order.items[0].name) : '-' }}
+                  <span v-if="order.items.length > 1" style="color: #64748b; font-size: 0.8rem;">
+                    +{{ order.items.length - 1 }} more
+                  </span>
+                </td>
+                <td><span class="badge warning">{{ t('status.processing') }}</span></td>
+                <td>{{ formatDate(order.order_date) }}</td>
+                <td>{{ formatDate(order.expected_delivery) }}</td>
+                <td>{{ getLeadTimeDays(order.order_date, order.expected_delivery) }} {{ t('restocking.days') }}</td>
+                <td><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
               </tr>
             </tbody>
           </table>
@@ -129,8 +166,16 @@ export default {
       loadOrders()
     })
 
+    const restockOrders = computed(() =>
+      orders.value.filter(order => order.customer === 'Restock Order')
+    )
+
+    const customerOrders = computed(() =>
+      orders.value.filter(order => order.customer !== 'Restock Order')
+    )
+
     const getOrdersByStatus = (status) => {
-      return orders.value.filter(order => order.status === status)
+      return customerOrders.value.filter(order => order.status === status)
     }
 
     const getOrderStatusClass = (status) => {
@@ -153,6 +198,13 @@ export default {
       })
     }
 
+    const getLeadTimeDays = (orderDate, expectedDelivery) => {
+      const d1 = new Date(orderDate)
+      const d2 = new Date(expectedDelivery)
+      if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return '-'
+      return Math.round((d2 - d1) / (1000 * 60 * 60 * 24))
+    }
+
     onMounted(loadOrders)
 
     return {
@@ -160,9 +212,12 @@ export default {
       loading,
       error,
       orders,
+      restockOrders,
+      customerOrders,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
+      getLeadTimeDays,
       currencySymbol,
       translateProductName,
       translateCustomerName
@@ -275,5 +330,11 @@ export default {
 .item-meta {
   font-size: 0.813rem;
   color: #64748b;
+}
+
+/* Restock orders table - auto layout */
+.restock-table {
+  table-layout: auto;
+  width: 100%;
 }
 </style>
